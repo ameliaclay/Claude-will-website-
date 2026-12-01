@@ -60,7 +60,7 @@ The Records stats (count, value, families) update by themselves.
 
 ## Sold items
 
-Sold items are plain HTML cards in the "Sold" section of the Lego panel (`<article class="lego is-sold">`). Copy an existing card. Use the sale price before fees for "Sold for $X" and put the after-fees amount in the small line under it. Update the `$X in sales` total in that section header and the "Sold to date" stat to match.
+Sold items are plain HTML cards in the "Sold" section of the Lego panel (`<article class="lego is-sold">`). Copy an existing card. Use the sale price before fees for "Sold for $X" and put the after-fees amount in the small line under it. The "Sold to date, after fees" stat and the `$X after fees` total in that section header add up what was actually received after fees (use the sale price when there were no fees, e.g. cash sales). Update both whenever an item sells.
 
 ## Style rules
 
