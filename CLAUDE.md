@@ -8,9 +8,20 @@ A one-page site (records + Lego) hosted on Netlify at https://willsrecords.netli
 - Always commit and push to **that branch**. A push to any other branch does not go live.
 - There is no build step. `index.html` is the page; photos live in `img/` (record covers in `img/rec/<id>.jpg`). Also `og.png`, `forms.html`, `robots.txt`, `apple-touch-icon.png`, and the visit logger in `netlify/edge-functions/`.
 
-## The "+ Add" buttons
+## The "+ Add" buttons and the inbox
 
-On Will's and Milli's tagged devices (opened once with `?from=will` or `?from=milli`), each tab shows a hidden "+ Add" button. It only builds a prompt to paste into Claude Code; it never changes the site by itself.
+On Will's and Milli's tagged devices (opened once with `?from=will` or `?from=milli`), each tab shows a hidden "+ Add" button. It opens a form where they snap a photo (record cover or Lego box) and can add an optional note. A one-time "add code" is asked the first time and remembered on that device.
+
+The form posts to the Netlify Function `netlify/functions/add-item.mjs` (`/api/add`). That function uses the GitHub API to commit the photo to `img/inbox/<id>.jpg` and add an entry to `inbox.json` on the deploy branch, so it appears on the site as a "Just added" card about a minute later. It needs two Netlify environment variables: `GITHUB_TOKEN` (fine-grained token, Contents read/write on this repo only) and `ADD_CODE` (the add code).
+
+### Processing the inbox
+
+`inbox.json` is a list of `{"id","kind":"record"|"lego","img","note","by","at"}`. For each entry:
+
+- Look at the photo (and the note). For a record, work out artist/composer, album/work and year; for Lego, the set number (and quantity if the note or photo says so, otherwise 1).
+- Look up the value as described below and add it to `REC` or `LEGO` exactly as in the sections below. For a record, save the photo as `img/rec/<new id>.jpg` resized to about 600px (Pillow `thumbnail((600,600))`, quality 80). For Lego, raise `qty` if the set is already listed.
+- Then delete `img/inbox/<id>.jpg` and remove the entry from `inbox.json` (leave `[]` when empty).
+- If you really cannot identify an item, leave it in the inbox and add `"stuck":true` to its entry (the card then says Claude couldn't identify it yet) and say so in your report.
 
 ## Adding a Lego set
 

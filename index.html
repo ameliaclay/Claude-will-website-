@@ -256,6 +256,17 @@ window.sa_event=window.sa_event||function(){var a=[].slice.call(arguments);windo
  .adddlg .acts{display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; margin-top:4px}
  .adddlg .acts button,.adddlg .acts a{font:inherit; font-size:14px; font-weight:700; border-radius:100px; padding:10px 16px; cursor:pointer; text-decoration:none; border:1px solid var(--line); background:var(--panel); color:var(--ink-soft)}
  .adddlg .acts .go{background:var(--purple); color:#fff; border-color:var(--purple)}
+ .adddlg .acts .go:disabled{opacity:.45; cursor:default}
+ .adddlg .photo{position:relative; display:grid; place-items:center; min-height:170px; border:1.5px dashed rgba(78,40,153,.35); border-radius:12px; background:rgba(255,255,255,.6); cursor:pointer; text-align:center; overflow:hidden}
+ .adddlg .photo span{font-size:13px; letter-spacing:.04em; color:var(--purple)}
+ .adddlg .photo img{max-width:100%; max-height:260px; display:block}
+ .adddlg .photo input{position:absolute; inset:0; opacity:0; cursor:pointer}
+ .adddlg .status{margin:0; font-size:13.5px; color:var(--muted); min-height:1em} .adddlg .status.err{color:#b5161f} .adddlg .status.ok{color:var(--teal); font-weight:600}
+ .inbox{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:14px; margin:0 0 28px}
+ .inbox[hidden]{display:none}
+ .inbox__item{margin:0; border:1px dashed rgba(78,40,153,.35); border-radius:10px; padding:8px; background:rgba(255,255,255,.55)}
+ .inbox__item img{display:block; width:100%; aspect-ratio:1; object-fit:cover; border-radius:6px}
+ .inbox__item figcaption{margin-top:6px; font-size:12px; line-height:1.35; color:var(--muted)} .inbox__item b{display:block; color:var(--purple); font-size:12.5px}
  .legonote{margin:18px 0 0; font-size:12.5px; color:var(--faint); max-width:70ch}
  /* ===== 2026 editorial refresh (overrides above) ===== */
  :root{--bg:#f6f4ef; --panel:#f6f4ef; --panel-2:#efece5; --ink:#17141c; --ink-soft:#3d3845; --muted:#6f6977; --faint:#9c96a3;
@@ -467,6 +478,7 @@ window.sa_event=window.sa_event||function(){var a=[].slice.call(arguments);windo
    <label class="toggle"><input type="checkbox" id="grp"> Group by family</label>
    <button class="addbtn" type="button" data-add="record" hidden>+ Add record</button>
   </div>
+  <div class="inbox" id="recInbox" hidden></div>
   <div id="out"></div>
   <section class="guide">
    <button class="guide__head" id="guideToggle" type="button" aria-expanded="false" aria-controls="guideBody">
@@ -514,6 +526,7 @@ window.sa_event=window.sa_event||function(){var a=[].slice.call(arguments);windo
    <button class="addbtn addbtn--push" type="button" data-add="lego" hidden>+ Add Lego</button>
   </div>
   <div class="famhead"><h3>Current inventory</h3><span class="fc" id="legoHeadCount">11 sets · 19 boxes</span><span class="fv" id="legoHeadValue">$2,525–$3,260</span></div>
+  <div class="inbox" id="legoInbox" hidden></div>
   <div class="legogrid" id="legoOut"></div>
   <div class="famhead"><h3>Sold</h3><span class="fc">7 items</span><span class="fv">$1,478 in sales</span></div>
   <div class="legogrid">
@@ -639,19 +652,13 @@ render();
  <form method="dialog">
   <h3 id="addTitle">Add to the collection</h3>
   <p class="hint" id="addHint"></p>
-  <div id="addLego">
-   <div class="row"><label>Set number<input id="aNum" inputmode="numeric" placeholder="10316"></label><label>Boxes<input id="aQty" type="number" min="1" value="1"></label></div>
-   <label>Set name (optional)<input id="aName" placeholder="Rivendell"></label>
-  </div>
-  <div id="addRec">
-   <label>Artist or composer<input id="aArtist" placeholder="Bob Marley"></label>
-   <div class="row"><label>Album<input id="aAlbum" placeholder="Legend"></label><label>Year<input id="aYear" inputmode="numeric" placeholder="1984"></label></div>
-  </div>
-  <label>Prompt for Claude Code<textarea id="aPrompt" readonly></textarea></label>
+  <label class="photo" id="aPhotoBox"><span id="aPhotoLbl">Tap to take or choose a photo</span><img id="aPreview" alt="" hidden><input id="aPhoto" type="file" accept="image/*"></label>
+  <label>Anything to add? (optional)<input id="aNote" placeholder="e.g. 2 boxes, or the album name" maxlength="200"></label>
+  <label id="aCodeRow" hidden>Add code (only asked once)<input id="aCode" autocomplete="off" autocapitalize="off"></label>
+  <p class="status" id="aStatus" role="status"></p>
   <div class="acts">
    <button value="cancel">Close</button>
-   <a href="https://claude.ai/code" target="_blank" rel="noopener">Open Claude Code</a>
-   <button type="button" class="go" id="aCopy">Copy prompt</button>
+   <button type="button" class="go" id="aSend" disabled>Add it</button>
   </div>
  </form>
 </dialog>
@@ -840,35 +847,82 @@ render();
   window.addEventListener('hashchange', function(){ show(location.hash==='#lego'?'lego':'records', false); });
 })();
 
-/* "+ Add" buttons: only on Will's and Milli's tagged devices; they build a prompt for Claude Code */
+/* "Just added": photos waiting in inbox.json until the daily Claude run identifies and prices them */
+(function(){
+  if(!window.fetch) return;
+  fetch('inbox.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():[];}).then(function(list){
+    if(!Array.isArray(list)) return;
+    [['record','recInbox'],['lego','legoInbox']].forEach(function(k){
+      var items=list.filter(function(i){return i.kind===k[0] && /^img\/inbox\/[\w-]+\.jpg$/.test(i.img);});
+      var box=document.getElementById(k[1]); if(!box || !items.length) return;
+      box.innerHTML=items.map(function(i){
+        var note=String(i.note||'').replace(/[<>&"]/g,'');
+        return '<figure class="inbox__item"><img loading="lazy" src="'+i.img+'" alt="Just added"><figcaption><b>Just added</b>'+
+          (i.stuck?'Claude couldn’t identify this one yet':'Claude will identify and price it soon')+(note?'<br>“'+note+'”':'')+'</figcaption></figure>';
+      }).join('');
+      box.hidden=false;
+    });
+  }).catch(function(){});
+})();
+
+/* "+ Add" buttons: only on Will's and Milli's tagged devices. Snap a photo and it goes to the site's inbox */
 (function(){
   var who=null; try{ who=localStorage.getItem('saWho'); }catch(e){}
   if(who!=='will' && who!=='milli') return;
   var dlg=document.getElementById('addDlg'); if(!dlg || !dlg.showModal) return;
-  var kind='lego', $=function(id){return document.getElementById(id);};
-  var BASE='Read CLAUDE.md first. Work on the branch claude/lego-sets-inventory-tab-433xtc and push your changes to that same branch so Netlify publishes them. Look up current values (and retirement dates for Lego) for anything new, follow the style rules, and check the page before pushing.\n\n';
-  function v(id){return $(id).value.trim();}
-  function build(){
-    var line;
-    if(kind==='lego'){
-      var q=Math.max(1,parseInt(v('aQty'),10)||1);
-      line='Add this to my collection: Lego set '+(v('aNum')||'[set number]')+(v('aName')?' '+v('aName'):'')+', '+q+(q===1?' box.':' boxes.');
-    } else {
-      line='Add this record: '+(v('aArtist')||'[artist]')+', '+(v('aAlbum')||'[album]')+(v('aYear')?' ('+v('aYear')+')':'')+'. The cover photo is attached.';
-    }
-    $('aPrompt').value=BASE+line;
+  var kind='lego', photo=null, $=function(id){return document.getElementById(id);};
+  function savedCode(){ try{ return localStorage.getItem('addCode')||''; }catch(e){ return ''; } }
+  function status(t,c){ var e=$('aStatus'); e.textContent=t; e.className='status'+(c?' '+c:''); }
+  function ready(){ $('aSend').disabled=!photo || (!savedCode() && !$('aCode').value.trim()); }
+  function reset(){
+    photo=null; $('aPhoto').value=''; $('aPreview').hidden=true; $('aPreview').removeAttribute('src');
+    $('aPhotoLbl').hidden=false; $('aNote').value=''; status(''); $('aSend').textContent='Add it'; ready();
   }
   function open(k){
-    kind=k; $('addLego').hidden=k!=='lego'; $('addRec').hidden=k==='lego';
-    $('addHint').textContent=k==='lego'?'The box photo is added automatically from the set number.':'Attach a photo of the cover when you paste this into Claude Code.';
-    build(); dlg.showModal();
+    kind=k; reset();
+    $('addTitle').textContent=k==='lego'?'Add a Lego set':'Add a record';
+    $('addHint').textContent=k==='lego'?'Snap the box so the set number or name shows. Claude does the rest.':'Snap the front cover. Claude works out what it is and what it’s worth.';
+    $('aCodeRow').hidden=!!savedCode();
+    dlg.showModal();
   }
-  ['aNum','aQty','aName','aArtist','aAlbum','aYear'].forEach(function(id){$(id).addEventListener('input',build);});
-  $('aCopy').addEventListener('click',function(){
-    var t=$('aPrompt'), b=this;
-    function done(){ b.textContent='Copied!'; setTimeout(function(){b.textContent='Copy prompt';},1600); }
-    if(navigator.clipboard) navigator.clipboard.writeText(t.value).then(done,function(){t.select(); document.execCommand('copy'); done();});
-    else { t.select(); document.execCommand('copy'); done(); }
+  /* shrink to about 1200px on the long side so it uploads fast but stays readable */
+  function shrink(file, cb){
+    var img=new Image(), url=URL.createObjectURL(file);
+    img.onload=function(){
+      var m=1200, w=img.naturalWidth, h=img.naturalHeight, k=Math.min(1, m/Math.max(w,h));
+      var c=document.createElement('canvas'); c.width=Math.round(w*k); c.height=Math.round(h*k);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url);
+      cb(c.toDataURL('image/jpeg',.82));
+    };
+    img.onerror=function(){ URL.revokeObjectURL(url); cb(null); };
+    img.src=url;
+  }
+  $('aPhoto').addEventListener('change',function(){
+    var f=this.files&&this.files[0]; if(!f) return;
+    status('Getting the photo ready…');
+    shrink(f,function(d){
+      if(!d){ status('That photo didn’t open. Try another one.','err'); return; }
+      photo=d; $('aPreview').src=d; $('aPreview').hidden=false; $('aPhotoLbl').hidden=true; status(''); ready();
+    });
+  });
+  $('aCode').addEventListener('input',ready);
+  $('aSend').addEventListener('click',function(){
+    var b=this, code=savedCode()||$('aCode').value.trim(); if(!photo||!code) return;
+    b.disabled=true; b.textContent='Sending…'; status('');
+    fetch('/api/add',{method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({kind:kind, photo:photo, note:$('aNote').value.trim(), code:code, by:who})})
+    .then(function(r){ return r.json().catch(function(){return {};}).then(function(j){ return {ok:r.ok, status:r.status, j:j}; }); })
+    .then(function(r){
+      if(r.ok){
+        try{ localStorage.setItem('addCode',code); }catch(e){}
+        $('aCodeRow').hidden=true; b.textContent='Added!';
+        status('Got it! It shows as “Just added” in about a minute, and Claude fills in the details within a day.','ok');
+        return;
+      }
+      if(r.status===401){ try{ localStorage.removeItem('addCode'); }catch(e){} $('aCodeRow').hidden=false; $('aCode').value=''; }
+      b.textContent='Add it'; ready(); status((r.j&&r.j.error)||'Something went wrong. Try again in a minute.','err');
+    })
+    .catch(function(){ b.textContent='Add it'; ready(); status('No connection. Try again in a minute.','err'); });
   });
   document.querySelectorAll('.addbtn').forEach(function(b){ b.hidden=false; b.addEventListener('click',function(){open(b.dataset.add);}); });
 })();
