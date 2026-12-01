@@ -312,6 +312,7 @@ window.sa_event=window.sa_event||function(){var a=[].slice.call(arguments);windo
  figcaption{margin-top:14px; display:flex; flex-direction:column; gap:2px}
  .rec__comp{font-family:var(--display); font-weight:400; font-size:22px; line-height:1.1; letter-spacing:-.005em}
  .rec__work{font-size:13px; color:var(--muted)}
+ .rec__price{display:block; margin-top:4px; font-family:var(--cereal); font-size:14px; font-weight:600; color:var(--purple); font-variant-numeric:tabular-nums}
  .guide{margin-top:60px; padding-top:44px}
  .guide h2{font-family:var(--display); font-weight:400; font-size:clamp(32px,4.4vw,52px); letter-spacing:-.015em}
  .guide__head .chev{color:var(--ink)}
@@ -617,7 +618,7 @@ const REC=[{"id": 3722, "comp": "Suppé", "work": "Overtures · Angel", "year": 
 const FAM_ORDER=["Verdi","Wagner","Handel","Mahler","Ives","Stravinsky","Nielsen","Schubert","Mozart","R. Strauss","Rimsky-Korsakov","Bach","Opera & Voice","Sacred & Choral","Orchestral","Recitals","Early Music","Christmas","Unidentified"];
 const out=document.getElementById('out'); let sortMode='value', grouped=false;
 function recSrc(r){return /^(img\/|https?:)/.test(r.img)?r.img:"data:image/jpeg;base64,"+r.img;}
-function card(r){return `<figure class="rec"><div class="rec__frame" data-rid="${r.id}" role="button" tabindex="0" aria-label="View larger image of ${r.comp} — ${r.work}"><span class="pill">${r.lo==null?'—':'$'+r.lo+'–'+r.hi}</span><img loading="lazy" src="${recSrc(r)}" alt="${r.comp} — ${r.work}"></div><figcaption><span class="rec__comp">${r.comp}</span><span class="rec__work">${r.work}</span><span class="rec__foot"><span class="yr">${r.year==null?'':r.year}</span><span class="sellchip">${r.sell}</span></span></figcaption></figure>`;}
+function card(r){return `<figure class="rec"><div class="rec__frame" data-rid="${r.id}" role="button" tabindex="0" aria-label="View larger image of ${r.comp} — ${r.work}"><span class="pill">${r.lo==null?'—':'$'+r.lo+'–'+r.hi}</span><img loading="lazy" src="${recSrc(r)}" alt="${r.comp} — ${r.work}"></div><figcaption><span class="rec__comp">${r.comp}</span><span class="rec__work">${r.work}</span>${r.lo==null?'':'<span class="rec__price">$'+r.lo+'–$'+r.hi+'</span>'}<span class="rec__foot"><span class="yr">${r.year==null?'':r.year}</span><span class="sellchip">${r.sell}</span></span></figcaption></figure>`;}
 function sortRecs(a){const c=[...a];
  if(sortMode==='value') c.sort((x,y)=>((x.hi==null)-(y.hi==null))||((y.hi||0)-(x.hi||0))||((y.lo||0)-(x.lo||0))||x.comp.localeCompare(y.comp));
  if(sortMode==='az') c.sort((x,y)=>x.comp.localeCompare(y.comp)||x.work.localeCompare(y.work));
@@ -865,10 +866,10 @@ render();
   }).catch(function(){});
 })();
 
-/* "+ Add" buttons: only on Will's and Milli's tagged devices. Snap a photo and it goes to the site's inbox */
+/* "+ Add" buttons: shown to everyone; the add code (checked by the server) is what allows adding. Snap a photo and it goes to the site's inbox */
 (function(){
   var who=null; try{ who=localStorage.getItem('saWho'); }catch(e){}
-  if(who!=='will' && who!=='milli') return;
+  if(who!=='milli') who='will';
   var dlg=document.getElementById('addDlg'); if(!dlg || !dlg.showModal) return;
   var kind='lego', photo=null, $=function(id){return document.getElementById(id);};
   function savedCode(){ try{ return localStorage.getItem('addCode')||''; }catch(e){ return ''; } }

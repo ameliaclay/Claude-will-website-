@@ -10,7 +10,9 @@ A one-page site (records + Lego) hosted on Netlify at https://willsrecords.netli
 
 ## The "+ Add" buttons and the inbox
 
-On Will's and Milli's tagged devices (opened once with `?from=will` or `?from=milli`), each tab shows a hidden "+ Add" button. It opens a form where they snap a photo (record cover or Lego box) and can add an optional note. A one-time "add code" is asked the first time and remembered on that device.
+Each tab shows a "+ Add" button to every visitor. It opens a form where you snap a photo (record cover or Lego box) and can add an optional note. A one-time "add code" is asked the first time and remembered on that device; the server rejects anything without the right code, so only Will and Milli can actually add.
+
+Record cards show their value (`lo`–`hi`) in purple under the album title, like the Lego cards.
 
 The form posts to the Netlify Function `netlify/functions/add-item.mjs` (`/api/add`). That function uses the GitHub API to commit the photo to `img/inbox/<id>.jpg` and add an entry to `inbox.json` on the deploy branch, so it appears on the site as a "Just added" card about a minute later. It needs two Netlify environment variables: `GITHUB_TOKEN` (fine-grained token, Contents read/write on this repo only) and `ADD_CODE` (the add code).
 
