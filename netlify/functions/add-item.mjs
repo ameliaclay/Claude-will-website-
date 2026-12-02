@@ -59,6 +59,7 @@ export default async (req) => {
   if (!up.ok) {
     let why = "";
     try { why = ((await up.json()).message || "").slice(0, 160); } catch {}
+    console.error("add-item: GitHub photo save failed", up.status, why, "accepted-permissions:", up.headers.get("x-accepted-github-permissions") || "-");
     return json(502, { error: "Couldn't save the photo (" + up.status + (why ? ": " + why : "") + ")." });
   }
 
