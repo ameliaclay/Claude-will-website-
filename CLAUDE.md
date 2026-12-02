@@ -66,6 +66,7 @@ Sold items are plain HTML cards in the "Sold" section of the Lego panel (`<artic
 
 - Never use em dashes in visible copy.
 - Keep the existing design: fonts, colors and card styles are already defined in the `<style>` block.
+- Two fonts only, the same on both tabs: Instrument Serif (`--display`) for headlines, big stats numbers, section titles and item names; Inter (`--cereal`, also `--serif`) for everything else: buttons, labels, prices and body text. Don't bring back Sora or a third font.
 - Prices in the Lego tab are estimates; say "est." for retirement dates LEGO has not confirmed.
 
 ## Check before pushing

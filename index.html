@@ -70,7 +70,7 @@ window.sa_event=window.sa_event||function(){var a=[].slice.call(arguments);windo
 })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,500&family=Sora:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <style>
  :root{
   --bg:#fbf8f2; --panel:#fffdf9; --panel-2:#fbf6ee;
@@ -79,7 +79,7 @@ window.sa_event=window.sa_event||function(){var a=[].slice.call(arguments);windo
   --teal:#1c92b6; --teal-bright:#22b6dc; --teal-soft:#d7eff5;
   --line:rgba(70,45,110,.13); --chip:#efe8fb;
   --cereal:'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --serif:'Sora', ui-sans-serif, system-ui, sans-serif;
+  --serif:'Inter', ui-sans-serif, system-ui, sans-serif;
  }
  *{box-sizing:border-box} html{scroll-behavior:smooth}
  body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--cereal); line-height:1.5; -webkit-font-smoothing:antialiased; letter-spacing:-.005em;
@@ -420,6 +420,24 @@ window.sa_event=window.sa_event||function(){var a=[].slice.call(arguments);windo
  #panel-records .stats .stat:nth-child(2) b{font-size:clamp(1.1rem,4.6vw,2.75rem)}
  #panel-records .stats .stat span{white-space:nowrap}
  @media (max-width:780px){#panel-records .stats .stat b{min-height:22px}}
+ /* ===== Type system: two fonts, same scale on both tabs =====
+    Instrument Serif (--display): headlines, big stats, section titles, item names.
+    Inter (--cereal): everything you read or tap: buttons, labels, prices, body. */
+ :root{--serif:'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif}
+ #panel-lego .stat b{font-family:var(--display); font-weight:400; font-size:clamp(30px,4vw,48px); letter-spacing:-.02em; line-height:1}
+ #panel-lego .famhead h3,#panel-lego .ready__head h3,.ready__head h3{font-family:var(--display); font-weight:400; font-size:clamp(26px,3vw,34px); letter-spacing:-.01em}
+ #panel-lego .lego__name,.rec__comp{font-family:var(--display); font-weight:400; font-size:21px; line-height:1.15; letter-spacing:-.005em}
+ .rec__price,#panel-lego .lego__val,#panel-lego .ready__val{font-family:var(--cereal); font-size:14px; font-weight:600; font-variant-numeric:tabular-nums}
+ .adddlg h3,.lightbox__meta h3{font-family:var(--display); font-weight:400; font-size:28px; letter-spacing:-.01em}
+ @media (max-width:780px){
+  #panel-lego .stat b{font-size:22px; white-space:nowrap}
+  #panel-lego .lego__name,.rec__comp{font-size:18px}
+  #panel-lego .stats{grid-template-columns:repeat(2,1fr)}
+  #panel-lego .stats .stat:nth-child(3){grid-column:1/-1; padding-left:0; border-left:0; border-top:1px solid var(--line)}
+  #panel-lego .famhead,#panel-lego .ready__head{flex-wrap:wrap; row-gap:4px}
+  #panel-lego .famhead h3,#panel-lego .ready__head h3{font-size:26px; flex-basis:100%}
+  #panel-lego .famhead .fv{margin-left:auto}
+ }
 
  /* Keep the record player anchored when the greeting changes. */
  #panel-records .hero{
