@@ -694,8 +694,10 @@ render();
   ];
   var last=-1;
   try{ last=parseInt(localStorage.getItem('helloIdx'),10); }catch(e){}
-  var idx=Math.floor(Math.random()*(HELLOS.length-1));
-  if(idx>=last && last>=0 && last<HELLOS.length) idx++;
+  /* first visit: any line; later visits: any line except the one shown last time */
+  var repeat=last>=0 && last<HELLOS.length;
+  var idx=Math.floor(Math.random()*(repeat?HELLOS.length-1:HELLOS.length));
+  if(repeat && idx>=last) idx++;
   try{ localStorage.setItem('helloIdx', idx); }catch(e){}
   var H=HELLOS[idx];
   var el=document.getElementById("hero-line");
