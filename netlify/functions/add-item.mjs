@@ -13,7 +13,9 @@ const MAX_PHOTO = 3 * 1024 * 1024; // base64 characters
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 
 function sameCode(a, b) {
-  const x = Buffer.from(String(a || "")), y = Buffer.from(String(b || ""));
+  // forgiving about capitals and stray spaces (phone keyboards capitalize the first letter)
+  const norm = (v) => String(v || "").trim().toLowerCase();
+  const x = Buffer.from(norm(a)), y = Buffer.from(norm(b));
   return x.length === y.length && x.length > 0 && timingSafeEqual(x, y);
 }
 
