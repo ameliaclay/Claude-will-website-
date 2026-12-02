@@ -56,7 +56,11 @@ export default async (req) => {
   const label = kind === "lego" ? "Lego set" : "record";
 
   const up = await put(img, photo, `${by === "milli" ? "Milli" : "Will"} added a ${label} photo from the site`);
-  if (!up.ok) return json(502, { error: "Couldn't save the photo (" + up.status + ")." });
+  if (!up.ok) {
+    let why = "";
+    try { why = ((await up.json()).message || "").slice(0, 160); } catch {}
+    return json(502, { error: "Couldn't save the photo (" + up.status + (why ? ": " + why : "") + ")." });
+  }
 
   // add to inbox.json; retry if someone else changed it at the same moment
   for (let attempt = 0; attempt < 3; attempt++) {
