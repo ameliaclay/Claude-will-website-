@@ -429,6 +429,20 @@ window.sa_event=window.sa_event||function(){var a=[].slice.call(arguments);windo
  #panel-lego .lego__name,.rec__comp{font-family:var(--display); font-weight:400; font-size:21px; line-height:1.15; letter-spacing:-.005em}
  .rec__price,#panel-lego .lego__val,#panel-lego .ready__val{font-family:var(--cereal); font-size:14px; font-weight:600; font-variant-numeric:tabular-nums}
  .adddlg h3,.lightbox__meta h3{font-family:var(--display); font-weight:400; font-size:28px; letter-spacing:-.01em}
+ /* "Where to sell" fold-out: same size as other section titles, with a clear Show / Hide pill */
+ .guide{margin-top:48px; padding-top:32px}
+ .guide h2{font-size:clamp(28px,3.4vw,40px)}
+ .guide__head{justify-content:flex-start; gap:16px}
+ .guide__hint{display:inline-flex; align-items:center; gap:6px; font-family:var(--cereal); font-size:13px; font-weight:600; color:var(--purple); border:1px solid rgba(78,40,153,.3); border-radius:100px; padding:6px 12px 6px 14px; line-height:1}
+ .guide__hint::before{content:"Show"} .guide__head[aria-expanded="true"] .guide__hint::before{content:"Hide"}
+ .guide__head:hover .guide__hint{background:var(--purple-soft)}
+ .guide__hint .chev{font-size:14px; margin:0 0 4px; color:inherit}
+ .guide__head[aria-expanded="true"] .guide__hint .chev{margin:4px 0 0}
+ footer{margin-top:48px; padding:24px 0 44px}
+ /* footer sign-off: a quiet line, not a headline */
+ .made{font-size:15px; color:var(--muted)}
+ .made .heart{font-size:12px}
+ .made .captain{height:1.35em}
  @media (max-width:780px){
   #panel-lego .stat b{font-size:22px; white-space:nowrap}
   #panel-lego .lego__name,.rec__comp{font-size:18px}
@@ -437,6 +451,7 @@ window.sa_event=window.sa_event||function(){var a=[].slice.call(arguments);windo
   #panel-lego .famhead,#panel-lego .ready__head{flex-wrap:wrap; row-gap:4px}
   #panel-lego .famhead h3,#panel-lego .ready__head h3{font-size:26px; flex-basis:100%}
   #panel-lego .famhead .fv{margin-left:auto}
+  .guide__head{flex-wrap:wrap; row-gap:12px}
  }
 
  /* Keep the record player anchored when the greeting changes. */
@@ -503,7 +518,7 @@ window.sa_event=window.sa_event||function(){var a=[].slice.call(arguments);windo
   <section class="guide">
    <button class="guide__head" id="guideToggle" type="button" aria-expanded="false" aria-controls="guideBody">
     <h2>Where to sell, and for what</h2>
-    <span class="chev" aria-hidden="true">&#8964;</span>
+    <span class="guide__hint" aria-hidden="true"><span class="chev">&#8964;</span></span>
    </button>
    <div class="guide__body" id="guideBody">
    <p class="sub">The value sits in a handful of boxes. Sell those one at a time to the right buyer, then move the common single LPs in a lot. Before listing anything, read the matrix number etched in the runout groove. That tiny code, not the title, is what separates a $10 copy from a $100 one.</p>
