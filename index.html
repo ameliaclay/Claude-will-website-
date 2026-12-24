@@ -1193,6 +1193,9 @@ render();
  .xm-santa.fed .eyes{animation:none} .xm-santa.fed .stache{animation:xmChew .22s ease-in-out infinite alternate}
  .xm-santa .cookie{opacity:0} .xm-santa.fed .cookie{animation:xmFeed 1s ease-in both}
  .xm-say{position:absolute; bottom:100%; left:50%; transform:translateX(calc(-50% + var(--nudge,0px))); width:max-content; max-width:200px; margin-bottom:4px; padding:8px 13px; border-radius:16px; background:#fff; border:1px solid #c9d9ea; color:var(--ink); font:500 13px/1.35 var(--cereal); box-shadow:0 8px 20px -10px rgba(40,20,60,.4)}
+ .xm-plate{position:absolute; inset:0; background:radial-gradient(circle at 50% 50%,#fff 0 40%,#d9e6f2 41% 46%,#fff 47% 52%,#5d2430 53%)}
+ .xm-plate svg{width:100%; height:100%; display:block} .xm-plate .ck{transition:opacity .3s} .xm-plate.gone .ck{opacity:0} .xm-plate.gone .ck:nth-of-type(2){transition-delay:.7s} .xm-plate.gone .ck:nth-of-type(3){transition-delay:1.4s}
+ .rec__frame.xm-found img{position:relative; z-index:1; transform:translate(74%,-6%) rotate(13deg)!important; box-shadow:-8px 6px 22px rgba(20,10,30,.45)}
  @keyframes xmLook{0%,12%{transform:translateX(-2.6px)} 38%,50%{transform:translateX(2.6px)} 72%,84%{transform:translate(0,2px)} 100%{transform:translateX(-2.6px)}}
  @keyframes xmLean{0%,12%,100%{transform:rotate(-7deg)} 38%,50%{transform:rotate(7deg)} 72%,84%{transform:none}}
  @keyframes xmChew{to{transform:translateY(3px)}}
@@ -1299,7 +1302,7 @@ render();
   });
 
   /* santa pops out of the drift looking for cookies; tap him to feed him one */
-  var santa=document.createElement('button'), eaten=0, timer, turn=Math.floor(Math.random()*6);
+  var santa=document.createElement('button'), eaten=0, timer, turn=0;
   santa.type='button'; santa.className='xm-santa'; santa.setAttribute('aria-label','Give Santa a cookie');
   santa.innerHTML='<span class="xm-say"></span><svg viewBox="0 0 104 118" aria-hidden="true"><path d="M8 118Q10 88 52 88Q94 88 96 118Z" fill="#c8102e"/><g class="head">'+
     '<circle cx="52" cy="56" r="25" fill="#f3c6a5"/><path d="M27 58Q24 100 52 104Q80 100 77 58Q70 72 52 70Q34 72 27 58Z" fill="#fff" stroke="#d5dbe6"/>'+
@@ -1311,7 +1314,8 @@ render();
     '<g class="cookie" style="transform-origin:52px 78px"><circle cx="52" cy="78" r="9" fill="#c98a4b" stroke="#a36a33"/><circle cx="49" cy="75" r="1.7" fill="#4a2a18"/><circle cx="56" cy="77" r="1.7" fill="#4a2a18"/><circle cx="51" cy="82" r="1.7" fill="#4a2a18"/></g></g>'+
     '<circle cx="14" cy="108" r="9" fill="#2f6b4f"/><circle cx="90" cy="108" r="9" fill="#2f6b4f"/></svg>';
   document.body.appendChild(santa);
-  var ASK=["psst. any cookies?","this site uses cookies. where are they?","checked behind the Wagner. no cookies.","Captain P, did Costco have cookies?","94 records and zero cookies?","is there a cookie in one of these Lego boxes?"];
+  var CLUE="I smell cookies. is that coming from the Wagner?";
+  var ASK=["psst. any cookies?","this site uses cookies. where are they?",CLUE,"Captain P, did Costco have cookies?","94 records and zero cookies?","is there a cookie in one of these Lego boxes?"];
   var YUM=["ho ho yum","one more. for the reindeer.","ok, Will is on the nice list","that's it, I'm moving in"];
   function say(t){
     var b=santa.firstChild; b.textContent=t; b.style.setProperty('--nudge','0px');
@@ -1329,6 +1333,28 @@ render();
     santa.classList.add('fed'); say(YUM[Math.min(eaten++,YUM.length-1)]); later(hide,3200);
   });
   later(peek,5000);
+
+  /* the hidden cookies: first tap on the Wagner box set slides the sleeve aside; the next tap opens the photo as usual */
+  var wag=REC.filter(function(r){ return /wagner/i.test(r.comp) && /meistersinger/i.test(r.work); })[0], found=false;
+  function cookie(x,y){ return '<g class="ck"><circle cx="'+x+'" cy="'+y+'" r="13" fill="#c98a4b" stroke="#a36a33"/>'+[[-5,-4],[4,-6],[6,4],[-3,6]].map(function(d){ return '<circle cx="'+(x+d[0])+'" cy="'+(y+d[1])+'" r="2.1" fill="#4a2a18"/>'; }).join('')+'</g>'; }
+  function reveal(e){
+    if(found || !wag || !e.target.closest || (e.type==='keydown' && e.key!=='Enter' && e.key!==' ')) return;
+    var f=e.target.closest('.rec__frame'); if(!f || f.dataset.rid!==String(wag.id)) return;
+    e.preventDefault(); e.stopPropagation(); found=true;
+    f.insertAdjacentHTML('afterbegin','<span class="xm-plate"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="#c98a4b"><circle cx="34" cy="44" r="1.3"/><circle cx="40" cy="60" r="1"/><circle cx="58" cy="50" r="1.4"/><circle cx="50" cy="38" r="1"/></g>'+cookie(35,42)+cookie(60,41)+cookie(46,63)+'</svg></span>');
+    f.classList.add('xm-found');
+    ASK[ASK.indexOf(CLUE)]="so what's behind the Verdi?";
+    var r=f.getBoundingClientRect(), w=root.clientWidth;
+    santa.classList.remove('up','fed');
+    later(function(){
+      santa.style.left=(r.left+r.width/2<w/2 ? w-124 : 16)+'px';
+      say('I KNEW IT.'); santa.classList.add('up');
+      later(function(){
+        santa.classList.add('fed'); f.querySelector('.xm-plate').classList.add('gone'); say('behind the Wagner. classic Will.'); later(hide,4200);
+      },2600);
+    },750);
+  }
+  document.addEventListener('click',reveal,true); document.addEventListener('keydown',reveal,true);
 })();
 </script>
 <!-- end Christmas -->
