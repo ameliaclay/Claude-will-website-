@@ -1171,7 +1171,7 @@ render();
   else addEventListener('load', start);
 })();
 </script>
-<!-- Christmas dress-up: switches itself off on Jan 2, 2027. To remove for good, delete from here to the "end Christmas" comment -->
+<!-- Christmas dress-up: switches itself off on Dec 31, 2026. To remove for good, delete from here to the "end Christmas" comment -->
 <style>
  .xm-snow{position:fixed; inset:0; width:100%; height:100%; z-index:40; pointer-events:none}
  .xmas .topbar{position:relative} @media (max-width:780px){.xmas .topbar{position:sticky}}
@@ -1203,7 +1203,7 @@ render();
 </style>
 <script>
 (function(){
-  if(new Date() >= new Date(2027,0,2)) return;
+  if(new Date() >= new Date(2026,11,31)) return;
   var root=document.documentElement; root.classList.add('xmas');
   var still=window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function $(s){ return document.querySelector(s); }
